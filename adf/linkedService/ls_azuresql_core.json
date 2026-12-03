@@ -2,7 +2,7 @@
 	"name": "ls_azuresql_core",
 	"properties": {
 		"parameters": {
-			"server_name": {
+			"serverName": {
 				"type": "string",
 				"defaultValue": "sql-core-banking-server-dev01.database.windows.net"
 			},
@@ -14,7 +14,7 @@
 		"annotations": [],
 		"type": "SqlServer",
 		"typeProperties": {
-			"server": "@{linkedService().server_name}",
+			"server": "@{linkedService().serverName}",
 			"database": "@{linkedService().databaseName}",
 			"encrypt": "mandatory",
 			"trustServerCertificate": false,
