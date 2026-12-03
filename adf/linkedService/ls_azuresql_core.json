@@ -9,10 +9,6 @@
 			"databaseName": {
 				"type": "string",
 				"defaultValue": "sqldb_core_banking"
-			},
-			"MsSqlServerDBUsername": {
-				"type": "string",
-				"defaultValue": "sqladmin"
 			}
 		},
 		"annotations": [],
@@ -23,7 +19,7 @@
 			"encrypt": "mandatory",
 			"trustServerCertificate": false,
 			"authenticationType": "SQL",
-			"userName": "@{linkedService().MsSqlServerDBUsername}",
+			"userName": "sqladmin",
 			"password": {
 				"type": "AzureKeyVaultSecret",
 				"store": {
