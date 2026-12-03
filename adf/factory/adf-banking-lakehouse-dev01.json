@@ -1,6 +1,12 @@
 {
 	"name": "adf-banking-lakehouse-dev01",
 	"properties": {
+		"globalParameters": {
+			"gp_sql_server": {
+				"type": "string",
+				"value": "sql-core-banking-server-dev01.database.windows.net"
+			}
+		},
 		"trustModeClaimForMi": {
 			"value": "Disabled",
 			"editable": true,
