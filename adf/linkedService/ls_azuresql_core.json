@@ -1,0 +1,37 @@
+{
+	"name": "ls_azuresql_core",
+	"properties": {
+		"parameters": {
+			"server_name": {
+				"type": "string",
+				"defaultValue": "sql-core-banking-server-dev01.database.windows.net"
+			},
+			"databaseName": {
+				"type": "string",
+				"defaultValue": "sqldb_core_banking"
+			},
+			"MsSqlServerDBUsername": {
+				"type": "string",
+				"defaultValue": "sqladmin"
+			}
+		},
+		"annotations": [],
+		"type": "SqlServer",
+		"typeProperties": {
+			"server": "@{linkedService().server_name}",
+			"database": "@{linkedService().databaseName}",
+			"encrypt": "mandatory",
+			"trustServerCertificate": false,
+			"authenticationType": "SQL",
+			"userName": "@{linkedService().MsSqlServerDBUsername}",
+			"password": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "ls_keyvault",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": "sql-db-password"
+			}
+		}
+	}
+}
