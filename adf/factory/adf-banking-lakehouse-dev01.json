@@ -1,0 +1,16 @@
+{
+	"name": "adf-banking-lakehouse-dev01",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "centralindia",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "8291d80c-f123-44f6-a383-9ffef06aa804",
+		"tenantId": "4478882b-597e-47c5-8003-8d83c3c7e2c1"
+	}
+}
