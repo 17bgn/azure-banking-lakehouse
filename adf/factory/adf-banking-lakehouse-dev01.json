@@ -5,6 +5,10 @@
 			"gp_sql_server": {
 				"type": "string",
 				"value": "sql-core-banking-server-dev01.database.windows.net"
+			},
+			"gp_sql_database": {
+				"type": "string",
+				"value": "sqldb_core_banking"
 			}
 		},
 		"trustModeClaimForMi": {
