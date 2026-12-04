@@ -1,0 +1,96 @@
+{
+	"name": "pl_ingest_files",
+	"properties": {
+		"activities": [
+			{
+				"name": "CPY_CardUpi_File",
+				"type": "Copy",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "DelimitedTextSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "DelimitedTextReadSettings"
+						}
+					},
+					"sink": {
+						"type": "DelimitedTextSink",
+						"storeSettings": {
+							"type": "AzureBlobFSWriteSettings"
+						},
+						"formatSettings": {
+							"type": "DelimitedTextWriteSettings",
+							"quoteAllText": true,
+							"fileExtension": ".txt"
+						}
+					},
+					"enableStaging": false,
+					"translator": {
+						"type": "TabularTranslator",
+						"typeConversion": true,
+						"typeConversionSettings": {
+							"allowDataTruncation": true,
+							"treatBooleanAsNumber": false
+						}
+					}
+				},
+				"inputs": [
+					{
+						"referenceName": "ds_adls_csv_generic",
+						"type": "DatasetReference",
+						"parameters": {
+							"containerName": "flat-files",
+							"folderName": {
+								"value": "@pipeline().parameters.p_folder_name",
+								"type": "Expression"
+							},
+							"fileName": {
+								"value": "@pipeline().parameters.p_file_name",
+								"type": "Expression"
+							}
+						}
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "ds_adls_csv_generic",
+						"type": "DatasetReference",
+						"parameters": {
+							"containerName": "flat-files",
+							"folderName": {
+								"value": "raw/card_upi/@{substring(pipeline().parameters.p_file_name,0,lastIndexOf(pipeline().parameters.p_file_name,'_' ))}/@{formatDateTime(utcNow(),'yyyy/MM/dd')}",
+								"type": "Expression"
+							},
+							"fileName": {
+								"value": "@pipeline().parameters.p_file_name",
+								"type": "Expression"
+							}
+						}
+					}
+				]
+			}
+		],
+		"parameters": {
+			"p_folder_name": {
+				"type": "string"
+			},
+			"p_file_name": {
+				"type": "string"
+			}
+		},
+		"annotations": []
+	}
+}
