@@ -1,0 +1,184 @@
+{
+	"name": "pl_ingest_sql",
+	"properties": {
+		"activities": [
+			{
+				"name": "Lookup1",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 2,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "SqlServerSource",
+						"sqlReaderQuery": "SELECT * FROM dbo.watermark_control WHERE is_active = 1",
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "ds_azuresql_generic",
+						"type": "DatasetReference",
+						"parameters": {
+							"schemaName": "dbo",
+							"tableName": "watermark_control",
+							"serverName": {
+								"value": "@pipeline().globalParameters.gp_sql_server",
+								"type": "Expression"
+							},
+							"databaseName": {
+								"value": "@pipeline().globalParameters.gp_sql_database",
+								"type": "Expression"
+							}
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "ForEach1_Tables",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Lookup1",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup1').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 3,
+					"activities": [
+						{
+							"name": "LKP_NewWM",
+							"type": "Lookup",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 2,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "SqlServerSource",
+									"sqlReaderQuery": "SELECT CONVERT(varchar(30), ISNULL(MAX(updated_at), '2026-01-01T00:00:00'), 126) AS max_wm\nFROM dbo.transactions",
+									"queryTimeout": "02:00:00",
+									"isolationLevel": "ReadCommitted",
+									"partitionOption": "None"
+								},
+								"dataset": {
+									"referenceName": "ds_azuresql_generic",
+									"type": "DatasetReference",
+									"parameters": {
+										"schemaName": {
+											"value": "@item().schemaName",
+											"type": "Expression"
+										},
+										"tableName": {
+											"value": "@item().tableName",
+											"type": "Expression"
+										},
+										"serverName": {
+											"value": "@pipeline().globalParameters.gp_sql_server",
+											"type": "Expression"
+										},
+										"databaseName": {
+											"value": "@pipeline().globalParameters.gp_sql_database",
+											"type": "Expression"
+										}
+									}
+								}
+							}
+						},
+						{
+							"name": "SW_LoadType",
+							"type": "Switch",
+							"dependsOn": [
+								{
+									"activity": "LKP_NewWM",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"on": {
+									"value": "@toUpper(item().load_type)",
+									"type": "Expression"
+								},
+								"cases": [
+									{
+										"value": "INCREMENTAL",
+										"activities": [
+											{
+												"name": "CPY_Incremental",
+												"type": "Copy",
+												"dependsOn": [],
+												"policy": {
+													"timeout": "0.12:00:00",
+													"retry": 3,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"source": {
+														"type": "SqlServerSource",
+														"queryTimeout": "02:00:00",
+														"partitionOption": "None"
+													},
+													"enableStaging": false
+												},
+												"inputs": [
+													{
+														"referenceName": "ds_azuresql_generic",
+														"type": "DatasetReference",
+														"parameters": {
+															"serverName": {
+																"value": "@pipeline().globalParameters.gp_sql_server",
+																"type": "Expression"
+															},
+															"databaseName": {
+																"value": "@pipeline().globalParameters.gp_sql_database",
+																"type": "Expression"
+															}
+														}
+													}
+												]
+											}
+										]
+									},
+									{
+										"value": "FULL"
+									}
+								]
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"p_batch_id": {
+				"type": "string",
+				"defaultValue": "test1"
+			}
+		},
+		"annotations": []
+	}
+}
