@@ -202,6 +202,10 @@
 															"folderName": {
 																"value": "raw/@{item().target_folder}/@{formatDateTime(utcNow(), 'yyyy/MM/dd')}",
 																"type": "Expression"
+															},
+															"fileName": {
+																"value": "@null",
+																"type": "Expression"
 															}
 														}
 													}
@@ -346,6 +350,10 @@
 															"containerName": "landing",
 															"folderName": {
 																"value": "raw/@{item().target_folder}/@{formatDateTime(utcNow(),'yyyy/MM/dd')}",
+																"type": "Expression"
+															},
+															"fileName": {
+																"value": "@null",
 																"type": "Expression"
 															}
 														}
