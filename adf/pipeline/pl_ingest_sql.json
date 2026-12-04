@@ -107,8 +107,8 @@
 							}
 						},
 						{
-							"name": "SW_LoadType",
-							"type": "Switch",
+							"name": "IF_HasNewData",
+							"type": "IfCondition",
 							"dependsOn": [
 								{
 									"activity": "LKP_NewWM",
@@ -119,248 +119,262 @@
 							],
 							"userProperties": [],
 							"typeProperties": {
-								"on": {
-									"value": "@toUpper(item().load_type)",
+								"expression": {
+									"value": "@greater(activity('LKP_NewWM').output.firstRow.max_wm , item().last_watermark)",
 									"type": "Expression"
 								},
-								"cases": [
+								"ifTrueActivities": [
 									{
-										"value": "INCREMENTAL",
-										"activities": [
-											{
-												"name": "CPY_Incremental",
-												"type": "Copy",
-												"dependsOn": [],
-												"policy": {
-													"timeout": "0.12:00:00",
-													"retry": 3,
-													"retryIntervalInSeconds": 30,
-													"secureOutput": false,
-													"secureInput": false
-												},
-												"userProperties": [],
-												"typeProperties": {
-													"source": {
-														"type": "SqlServerSource",
-														"sqlReaderQuery": {
-															"value": "select * from @{item().schema_name}.@{item().table_name}\nwhere @{item().watermark_column} > '@{item().last_watermark}' and @{item().watermark_column} <= '@{activity('LKP_NewWM').output.firstRow.max_wm}'",
-															"type": "Expression"
-														},
-														"queryTimeout": "02:00:00",
-														"isolationLevel": "ReadCommitted",
-														"partitionOption": "None"
-													},
-													"sink": {
-														"type": "ParquetSink",
-														"storeSettings": {
-															"type": "AzureBlobFSWriteSettings"
-														},
-														"formatSettings": {
-															"type": "ParquetWriteSettings"
-														}
-													},
-													"enableStaging": false,
-													"translator": {
-														"type": "TabularTranslator",
-														"typeConversion": true,
-														"typeConversionSettings": {
-															"allowDataTruncation": true,
-															"treatBooleanAsNumber": false
-														}
-													}
-												},
-												"inputs": [
-													{
-														"referenceName": "ds_azuresql_generic",
-														"type": "DatasetReference",
-														"parameters": {
-															"schemaName": {
-																"value": "@item().schema_name",
-																"type": "Expression"
-															},
-															"tableName": {
-																"value": "@item().table_name",
-																"type": "Expression"
-															},
-															"serverName": {
-																"value": "@pipeline().globalParameters.gp_sql_server",
-																"type": "Expression"
-															},
-															"databaseName": {
-																"value": "@pipeline().globalParameters.gp_sql_database",
-																"type": "Expression"
-															}
-														}
-													}
-												],
-												"outputs": [
-													{
-														"referenceName": "ds_adls_parquet_sink",
-														"type": "DatasetReference",
-														"parameters": {
-															"containerName": "landing",
-															"folderName": {
-																"value": "raw/@{item().target_folder}/@{formatDateTime(utcNow(), 'yyyy/MM/dd')}",
-																"type": "Expression"
-															},
-															"fileName": {
-																"value": "@null",
-																"type": "Expression"
-															}
-														}
-													}
-												]
+										"name": "SW_LoadType",
+										"type": "Switch",
+										"dependsOn": [],
+										"userProperties": [],
+										"typeProperties": {
+											"on": {
+												"value": "@toUpper(item().load_type)",
+												"type": "Expression"
 											},
-											{
-												"name": "SP_last_watermark",
-												"type": "SqlServerStoredProcedure",
-												"dependsOn": [
-													{
-														"activity": "CPY_Incremental",
-														"dependencyConditions": [
-															"Succeeded"
-														]
-													}
-												],
-												"policy": {
-													"timeout": "0.12:00:00",
-													"retry": 2,
-													"retryIntervalInSeconds": 30,
-													"secureOutput": false,
-													"secureInput": false
-												},
-												"userProperties": [],
-												"typeProperties": {
-													"storedProcedureName": "[dbo].[usp_update_watermark]",
-													"storedProcedureParameters": {
-														"new_watermark": {
-															"value": {
-																"value": "@activity('LKP_NewWM').output.firstRow.max_wm",
-																"type": "Expression"
+											"cases": [
+												{
+													"value": "INCREMENTAL",
+													"activities": [
+														{
+															"name": "CPY_Incremental",
+															"type": "Copy",
+															"dependsOn": [],
+															"policy": {
+																"timeout": "0.12:00:00",
+																"retry": 3,
+																"retryIntervalInSeconds": 30,
+																"secureOutput": false,
+																"secureInput": false
 															},
-															"type": "DateTime"
+															"userProperties": [],
+															"typeProperties": {
+																"source": {
+																	"type": "SqlServerSource",
+																	"sqlReaderQuery": {
+																		"value": "select * from @{item().schema_name}.@{item().table_name}\nwhere @{item().watermark_column} > '@{item().last_watermark}' and @{item().watermark_column} <= '@{activity('LKP_NewWM').output.firstRow.max_wm}'",
+																		"type": "Expression"
+																	},
+																	"queryTimeout": "02:00:00",
+																	"isolationLevel": "ReadCommitted",
+																	"partitionOption": "None"
+																},
+																"sink": {
+																	"type": "ParquetSink",
+																	"storeSettings": {
+																		"type": "AzureBlobFSWriteSettings"
+																	},
+																	"formatSettings": {
+																		"type": "ParquetWriteSettings"
+																	}
+																},
+																"enableStaging": false,
+																"translator": {
+																	"type": "TabularTranslator",
+																	"typeConversion": true,
+																	"typeConversionSettings": {
+																		"allowDataTruncation": true,
+																		"treatBooleanAsNumber": false
+																	}
+																}
+															},
+															"inputs": [
+																{
+																	"referenceName": "ds_azuresql_generic",
+																	"type": "DatasetReference",
+																	"parameters": {
+																		"schemaName": {
+																			"value": "@item().schema_name",
+																			"type": "Expression"
+																		},
+																		"tableName": {
+																			"value": "@item().table_name",
+																			"type": "Expression"
+																		},
+																		"serverName": {
+																			"value": "@pipeline().globalParameters.gp_sql_server",
+																			"type": "Expression"
+																		},
+																		"databaseName": {
+																			"value": "@pipeline().globalParameters.gp_sql_database",
+																			"type": "Expression"
+																		}
+																	}
+																}
+															],
+															"outputs": [
+																{
+																	"referenceName": "ds_adls_parquet_sink",
+																	"type": "DatasetReference",
+																	"parameters": {
+																		"containerName": "landing",
+																		"folderName": {
+																			"value": "raw/@{item().target_folder}/@{formatDateTime(utcNow(), 'yyyy/MM/dd')}",
+																			"type": "Expression"
+																		},
+																		"fileName": {
+																			"value": "@null",
+																			"type": "Expression"
+																		}
+																	}
+																}
+															]
 														},
-														"schema_name": {
-															"value": {
-																"value": "@item().schema_name",
-																"type": "Expression"
+														{
+															"name": "SP_last_watermark",
+															"type": "SqlServerStoredProcedure",
+															"dependsOn": [
+																{
+																	"activity": "CPY_Incremental",
+																	"dependencyConditions": [
+																		"Succeeded"
+																	]
+																}
+															],
+															"policy": {
+																"timeout": "0.12:00:00",
+																"retry": 2,
+																"retryIntervalInSeconds": 30,
+																"secureOutput": false,
+																"secureInput": false
 															},
-															"type": "String"
-														},
-														"table_name": {
-															"value": {
-																"value": "@item().table_name",
-																"type": "Expression"
+															"userProperties": [],
+															"typeProperties": {
+																"storedProcedureName": "[dbo].[usp_update_watermark]",
+																"storedProcedureParameters": {
+																	"new_watermark": {
+																		"value": {
+																			"value": "@activity('LKP_NewWM').output.firstRow.max_wm",
+																			"type": "Expression"
+																		},
+																		"type": "DateTime"
+																	},
+																	"schema_name": {
+																		"value": {
+																			"value": "@item().schema_name",
+																			"type": "Expression"
+																		},
+																		"type": "String"
+																	},
+																	"table_name": {
+																		"value": {
+																			"value": "@item().table_name",
+																			"type": "Expression"
+																		},
+																		"type": "String"
+																	}
+																}
 															},
-															"type": "String"
+															"linkedServiceName": {
+																"referenceName": "ls_azuresql_core",
+																"type": "LinkedServiceReference",
+																"parameters": {
+																	"serverName": {
+																		"value": "@pipeline().globalParameters.gp_sql_server",
+																		"type": "Expression"
+																	},
+																	"databaseName": {
+																		"value": "@pipeline().globalParameters.gp_sql_database",
+																		"type": "Expression"
+																	}
+																}
+															}
 														}
-													}
+													]
 												},
-												"linkedServiceName": {
-													"referenceName": "ls_azuresql_core",
-													"type": "LinkedServiceReference",
-													"parameters": {
-														"serverName": {
-															"value": "@pipeline().globalParameters.gp_sql_server",
-															"type": "Expression"
-														},
-														"databaseName": {
-															"value": "@pipeline().globalParameters.gp_sql_database",
-															"type": "Expression"
+												{
+													"value": "FULL",
+													"activities": [
+														{
+															"name": "CPY_Full",
+															"type": "Copy",
+															"dependsOn": [],
+															"policy": {
+																"timeout": "0.12:00:00",
+																"retry": 0,
+																"retryIntervalInSeconds": 30,
+																"secureOutput": false,
+																"secureInput": false
+															},
+															"userProperties": [],
+															"typeProperties": {
+																"source": {
+																	"type": "SqlServerSource",
+																	"sqlReaderQuery": {
+																		"value": "select * from @{item().schema_name}.@{item().table_name}",
+																		"type": "Expression"
+																	},
+																	"queryTimeout": "02:00:00",
+																	"isolationLevel": "ReadCommitted",
+																	"partitionOption": "None"
+																},
+																"sink": {
+																	"type": "ParquetSink",
+																	"storeSettings": {
+																		"type": "AzureBlobFSWriteSettings"
+																	},
+																	"formatSettings": {
+																		"type": "ParquetWriteSettings"
+																	}
+																},
+																"enableStaging": false,
+																"translator": {
+																	"type": "TabularTranslator",
+																	"typeConversion": true,
+																	"typeConversionSettings": {
+																		"allowDataTruncation": true,
+																		"treatBooleanAsNumber": false
+																	}
+																}
+															},
+															"inputs": [
+																{
+																	"referenceName": "ds_azuresql_generic",
+																	"type": "DatasetReference",
+																	"parameters": {
+																		"schemaName": {
+																			"value": "@item().schema_name",
+																			"type": "Expression"
+																		},
+																		"tableName": {
+																			"value": "@item().table_name",
+																			"type": "Expression"
+																		},
+																		"serverName": {
+																			"value": "@pipeline().globalParameters.gp_sql_server",
+																			"type": "Expression"
+																		},
+																		"databaseName": {
+																			"value": "@pipeline().globalParameters.gp_sql_database",
+																			"type": "Expression"
+																		}
+																	}
+																}
+															],
+															"outputs": [
+																{
+																	"referenceName": "ds_adls_parquet_sink",
+																	"type": "DatasetReference",
+																	"parameters": {
+																		"containerName": "landing",
+																		"folderName": {
+																			"value": "raw/@{item().target_folder}/@{formatDateTime(utcNow(),'yyyy/MM/dd')}",
+																			"type": "Expression"
+																		},
+																		"fileName": {
+																			"value": "@null",
+																			"type": "Expression"
+																		}
+																	}
+																}
+															]
 														}
-													}
+													]
 												}
-											}
-										]
-									},
-									{
-										"value": "FULL",
-										"activities": [
-											{
-												"name": "CPY_Full",
-												"type": "Copy",
-												"dependsOn": [],
-												"policy": {
-													"timeout": "0.12:00:00",
-													"retry": 0,
-													"retryIntervalInSeconds": 30,
-													"secureOutput": false,
-													"secureInput": false
-												},
-												"userProperties": [],
-												"typeProperties": {
-													"source": {
-														"type": "SqlServerSource",
-														"sqlReaderQuery": {
-															"value": "select * from @{item().schema_name}.@{item().table_name}",
-															"type": "Expression"
-														},
-														"queryTimeout": "02:00:00",
-														"isolationLevel": "ReadCommitted",
-														"partitionOption": "None"
-													},
-													"sink": {
-														"type": "ParquetSink",
-														"storeSettings": {
-															"type": "AzureBlobFSWriteSettings"
-														},
-														"formatSettings": {
-															"type": "ParquetWriteSettings"
-														}
-													},
-													"enableStaging": false,
-													"translator": {
-														"type": "TabularTranslator",
-														"typeConversion": true,
-														"typeConversionSettings": {
-															"allowDataTruncation": true,
-															"treatBooleanAsNumber": false
-														}
-													}
-												},
-												"inputs": [
-													{
-														"referenceName": "ds_azuresql_generic",
-														"type": "DatasetReference",
-														"parameters": {
-															"schemaName": {
-																"value": "@item().schema_name",
-																"type": "Expression"
-															},
-															"tableName": {
-																"value": "@item().table_name",
-																"type": "Expression"
-															},
-															"serverName": {
-																"value": "@pipeline().globalParameters.gp_sql_server",
-																"type": "Expression"
-															},
-															"databaseName": {
-																"value": "@pipeline().globalParameters.gp_sql_database",
-																"type": "Expression"
-															}
-														}
-													}
-												],
-												"outputs": [
-													{
-														"referenceName": "ds_adls_parquet_sink",
-														"type": "DatasetReference",
-														"parameters": {
-															"containerName": "landing",
-															"folderName": {
-																"value": "raw/@{item().target_folder}/@{formatDateTime(utcNow(),'yyyy/MM/dd')}",
-																"type": "Expression"
-															},
-															"fileName": {
-																"value": "@null",
-																"type": "Expression"
-															}
-														}
-													}
-												]
-											}
-										]
+											]
+										}
 									}
 								]
 							}
