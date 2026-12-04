@@ -74,7 +74,10 @@
 							"typeProperties": {
 								"source": {
 									"type": "SqlServerSource",
-									"sqlReaderQuery": "SELECT CONVERT(varchar(30), ISNULL(MAX(updated_at), '2026-01-01T00:00:00'), 126) AS max_wm\nFROM dbo.transactions",
+									"sqlReaderQuery": {
+										"value": "SELECT CONVERT(varchar(30), ISNULL(MAX(@{item().watermark_column}), '@{item().last_watermark}'), 126) AS max_wm FROM @{item().schema_name}.@{item().table_name}",
+										"type": "Expression"
+									},
 									"queryTimeout": "02:00:00",
 									"isolationLevel": "ReadCommitted",
 									"partitionOption": "None"
@@ -84,11 +87,11 @@
 									"type": "DatasetReference",
 									"parameters": {
 										"schemaName": {
-											"value": "@item().schemaName",
+											"value": "@item().schema_name",
 											"type": "Expression"
 										},
 										"tableName": {
-											"value": "@item().tableName",
+											"value": "@item().table_name",
 											"type": "Expression"
 										},
 										"serverName": {
@@ -106,6 +109,8 @@
 						{
 							"name": "SW_LoadType",
 							"type": "Switch",
+							"state": "Inactive",
+							"onInactiveMarkAs": "Succeeded",
 							"dependsOn": [
 								{
 									"activity": "LKP_NewWM",
@@ -140,6 +145,7 @@
 													"source": {
 														"type": "SqlServerSource",
 														"queryTimeout": "02:00:00",
+														"isolationLevel": "ReadCommitted",
 														"partitionOption": "None"
 													},
 													"enableStaging": false
@@ -149,6 +155,14 @@
 														"referenceName": "ds_azuresql_generic",
 														"type": "DatasetReference",
 														"parameters": {
+															"schemaName": {
+																"value": "@item().schema_name",
+																"type": "Expression"
+															},
+															"tableName": {
+																"value": "@item().table_name",
+																"type": "Expression"
+															},
 															"serverName": {
 																"value": "@pipeline().globalParameters.gp_sql_server",
 																"type": "Expression"
@@ -164,7 +178,36 @@
 										]
 									},
 									{
-										"value": "FULL"
+										"value": "FULL",
+										"activities": [
+											{
+												"name": "Copy data1",
+												"type": "Copy",
+												"dependsOn": [],
+												"policy": {
+													"timeout": "0.12:00:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"source": {
+														"type": "SqlServerSource",
+														"queryTimeout": "02:00:00",
+														"partitionOption": "None"
+													},
+													"enableStaging": false
+												},
+												"inputs": [
+													{
+														"referenceName": "ds_azuresql_generic",
+														"type": "DatasetReference"
+													}
+												]
+											}
+										]
 									}
 								]
 							}
