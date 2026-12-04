@@ -1,0 +1,29 @@
+{
+	"name": "tr_card_upi_created",
+	"properties": {
+		"annotations": [],
+		"runtimeState": "Started",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "pl_ingest_files",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"p_folder_name": "@triggerBody().folderPath",
+					"p_file_name": "@triggerBody().fileName"
+				}
+			}
+		],
+		"type": "BlobEventsTrigger",
+		"typeProperties": {
+			"blobPathBeginsWith": "/flat-files/blobs/",
+			"blobPathEndsWith": ".csv",
+			"ignoreEmptyBlobs": true,
+			"scope": "/subscriptions/41ba3717-5155-49e2-bff7-9493c7ea47bd/resourceGroups/rg-banking-lakehouse-dev/providers/Microsoft.Storage/storageAccounts/stbankinglakehousedev01",
+			"events": [
+				"Microsoft.Storage.BlobCreated"
+			]
+		}
+	}
+}
