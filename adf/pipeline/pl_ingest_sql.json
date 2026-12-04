@@ -369,12 +369,7 @@
 				}
 			}
 		],
-		"parameters": {
-			"p_batch_id": {
-				"type": "string",
-				"defaultValue": "test1"
-			}
-		},
+		"concurrency": 1,
 		"annotations": []
 	}
 }
