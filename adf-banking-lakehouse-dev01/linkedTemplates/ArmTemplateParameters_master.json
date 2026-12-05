@@ -29,6 +29,12 @@
 		"tr_card_upi_created_properties_typeProperties_scope": {
 			"value": "/subscriptions/41ba3717-5155-49e2-bff7-9493c7ea47bd/resourceGroups/rg-banking-lakehouse-dev/providers/Microsoft.Storage/storageAccounts/stbankinglakehousedev01"
 		},
+		"ls_fx_rest_properties_typeProperties_url": {
+			"value": "https://open.er-api.com/v6/latest/"
+		},
+		"tr_fx_daily_properties_pl_ingest_fx_rates_parameters_p_base_currency": {
+			"value": "INR"
+		},
 		"containerUri": {
 			"value": ""
 		},
