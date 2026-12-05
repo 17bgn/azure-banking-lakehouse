@@ -19,6 +19,15 @@
 		},
 		"ls_keyvault_properties_typeProperties_baseUrl": {
 			"value": "https://kv-banking-dev01.vault.azure.net/"
+		},
+		"tr_card_upi_created_properties_pl_ingest_files_parameters_p_folder_name": {
+			"value": "@triggerBody().folderPath"
+		},
+		"tr_card_upi_created_properties_pl_ingest_files_parameters_p_file_name": {
+			"value": "@triggerBody().fileName"
+		},
+		"tr_card_upi_created_properties_typeProperties_scope": {
+			"value": "/subscriptions/41ba3717-5155-49e2-bff7-9493c7ea47bd/resourceGroups/rg-banking-lakehouse-dev/providers/Microsoft.Storage/storageAccounts/stbankinglakehousedev01"
 		}
 	}
 }

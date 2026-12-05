@@ -27,6 +27,18 @@
 			"type": "string",
 			"defaultValue": "https://kv-banking-dev01.vault.azure.net/"
 		},
+		"tr_card_upi_created_properties_pl_ingest_files_parameters_p_folder_name": {
+			"type": "string",
+			"defaultValue": "@triggerBody().folderPath"
+		},
+		"tr_card_upi_created_properties_pl_ingest_files_parameters_p_file_name": {
+			"type": "string",
+			"defaultValue": "@triggerBody().fileName"
+		},
+		"tr_card_upi_created_properties_typeProperties_scope": {
+			"type": "string",
+			"defaultValue": "/subscriptions/41ba3717-5155-49e2-bff7-9493c7ea47bd/resourceGroups/rg-banking-lakehouse-dev/providers/Microsoft.Storage/storageAccounts/stbankinglakehousedev01"
+		},
 		"containerUri": {
 			"type": "string",
 			"metadata": "URI to storage account containing linked ARM templates"
@@ -68,6 +80,15 @@
 					},
 					"ls_azuresql_core_properties_typeProperties_userName": {
 						"value": "[parameters('ls_azuresql_core_properties_typeProperties_userName')]"
+					},
+					"tr_card_upi_created_properties_pl_ingest_files_parameters_p_folder_name": {
+						"value": "[parameters('tr_card_upi_created_properties_pl_ingest_files_parameters_p_folder_name')]"
+					},
+					"tr_card_upi_created_properties_pl_ingest_files_parameters_p_file_name": {
+						"value": "[parameters('tr_card_upi_created_properties_pl_ingest_files_parameters_p_file_name')]"
+					},
+					"tr_card_upi_created_properties_typeProperties_scope": {
+						"value": "[parameters('tr_card_upi_created_properties_typeProperties_scope')]"
 					}
 				}
 			},
