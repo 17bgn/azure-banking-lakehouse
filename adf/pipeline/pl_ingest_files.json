@@ -54,7 +54,7 @@
 						"parameters": {
 							"containerName": "flat-files",
 							"folderName": {
-								"value": "@pipeline().parameters.p_folder_name",
+								"value": "@replace(pipeline().parameters.p_folder_name, 'flat-files/', '')",
 								"type": "Expression"
 							},
 							"fileName": {
@@ -69,9 +69,9 @@
 						"referenceName": "ds_adls_csv_generic",
 						"type": "DatasetReference",
 						"parameters": {
-							"containerName": "flat-files",
+							"containerName": "landing",
 							"folderName": {
-								"value": "raw/card_upi/@{substring(pipeline().parameters.p_file_name,0,lastIndexOf(pipeline().parameters.p_file_name,'_' ))}/@{formatDateTime(utcNow(),'yyyy/MM/dd')}",
+								"value": "raw/@{split(pipeline().parameters.p_folder_name,'/')[1]}/@{last(split(pipeline().parameters.p_folder_name,'/'))}/@{formatDateTime(utcNow(),'yyyy/MM/dd')}",
 								"type": "Expression"
 							},
 							"fileName": {
