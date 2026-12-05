@@ -1,0 +1,78 @@
+{
+	"name": "pl_ingest_fx_rates",
+	"properties": {
+		"activities": [
+			{
+				"name": "CPY_FxRates_Api",
+				"type": "Copy",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 2,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "RestSource",
+						"httpRequestTimeout": "00:01:40",
+						"requestInterval": "00.00:00:00.010",
+						"requestMethod": "GET",
+						"paginationRules": {
+							"supportRFC5988": "true"
+						}
+					},
+					"sink": {
+						"type": "JsonSink",
+						"storeSettings": {
+							"type": "AzureBlobFSWriteSettings"
+						},
+						"formatSettings": {
+							"type": "JsonWriteSettings",
+							"filePattern": "setOfObjects"
+						}
+					},
+					"enableStaging": false
+				},
+				"inputs": [
+					{
+						"referenceName": "ds_fx_rest_generic",
+						"type": "DatasetReference",
+						"parameters": {
+							"p_base_currency": {
+								"value": "@pipeline().parameters.p_base_currency",
+								"type": "Expression"
+							}
+						}
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "ds_adls_json_generic",
+						"type": "DatasetReference",
+						"parameters": {
+							"p_container": "landing",
+							"p_folder_path": {
+								"value": "raw/fx_rates/@{formatDateTime(utcNow(), 'yyyy/MM/dd')}",
+								"type": "Expression"
+							},
+							"p_file_name": {
+								"value": "fx_rates_@{toLower(pipeline().parameters.p_base_currency)}_@{formatDateTime(utcNow(),'yyyyMMdd_HHmmss')}.json",
+								"type": "Expression"
+							}
+						}
+					}
+				]
+			}
+		],
+		"parameters": {
+			"p_base_currency": {
+				"type": "string",
+				"defaultValue": "INR"
+			}
+		},
+		"annotations": []
+	}
+}

@@ -1,0 +1,24 @@
+{
+	"name": "ds_fx_rest_generic",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_fx_rest",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"p_base_currency": {
+				"type": "string",
+				"defaultValue": "INR"
+			}
+		},
+		"annotations": [],
+		"type": "RestResource",
+		"typeProperties": {
+			"relativeUrl": {
+				"value": "@dataset().p_base_currency",
+				"type": "Expression"
+			}
+		},
+		"schema": []
+	}
+}
