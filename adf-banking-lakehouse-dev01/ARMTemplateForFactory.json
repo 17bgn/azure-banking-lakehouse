@@ -42,10 +42,6 @@
 		"tr_card_upi_created_properties_typeProperties_scope": {
 			"type": "string",
 			"defaultValue": "/subscriptions/41ba3717-5155-49e2-bff7-9493c7ea47bd/resourceGroups/rg-banking-lakehouse-dev/providers/Microsoft.Storage/storageAccounts/stbankinglakehousedev01"
-		},
-		"tr_fx_daily_properties_pl_ingest_fx_rates_parameters_p_base_currency": {
-			"type": "string",
-			"defaultValue": "INR"
 		}
 	},
 	"variables": {
@@ -976,7 +972,230 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/tr_fx_daily')]",
+			"name": "[concat(parameters('factoryName'), '/ls_azure_databricks')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureDatabricks",
+				"typeProperties": {
+					"domain": "https://adb-7405611934182243.3.azuredatabricks.net",
+					"authentication": "MSI",
+					"workspaceResourceId": "/subscriptions/41ba3717-5155-49e2-bff7-9493c7ea47bd/resourceGroups/rg-banking-lakehouse-dev/providers/Microsoft.Databricks/workspaces/dbw-banking-dev01",
+					"newClusterNodeType": "Standard_D4ds_v5",
+					"newClusterNumOfWorker": "1",
+					"newClusterSparkEnvVars": {
+						"PYSPARK_PYTHON": "/databricks/python3/bin/python3"
+					},
+					"newClusterVersion": "18.x-scala2.13",
+					"clusterOption": "Fixed",
+					"newClusterInitScripts": []
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/pl_master_banking_e2e')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "LKP_Feeds",
+						"type": "Lookup",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 2,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "SqlServerSource",
+								"sqlReaderQuery": "SELECT * FROM dbo.feed_config WHERE is_active = 1 AND source_type IN ('sql', 'api') ORDER BY load_order",
+								"queryTimeout": "02:00:00",
+								"isolationLevel": "ReadCommitted",
+								"partitionOption": "None"
+							},
+							"dataset": {
+								"referenceName": "ds_azuresql_generic",
+								"type": "DatasetReference",
+								"parameters": {
+									"schemaName": "dbo",
+									"tableName": "feed_config",
+									"serverName": {
+										"value": "@pipeline().globalParameters.gp_sql_server",
+										"type": "Expression"
+									},
+									"databaseName": {
+										"value": "@pipeline().globalParameters.gp_sql_database",
+										"type": "Expression"
+									}
+								}
+							},
+							"firstRowOnly": false
+						}
+					},
+					{
+						"name": "EXEC_Ingest_SQL",
+						"type": "ExecutePipeline",
+						"dependsOn": [
+							{
+								"activity": "LKP_Feeds",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"pipeline": {
+								"referenceName": "pl_ingest_sql",
+								"type": "PipelineReference"
+							},
+							"waitOnCompletion": true,
+							"parameters": {}
+						}
+					},
+					{
+						"name": "EXEC_Ingest_FX",
+						"type": "ExecutePipeline",
+						"dependsOn": [
+							{
+								"activity": "LKP_Feeds",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"pipeline": {
+								"referenceName": "pl_ingest_fx_rates",
+								"type": "PipelineReference"
+							},
+							"waitOnCompletion": true,
+							"parameters": {
+								"p_base_currency": "INR"
+							}
+						}
+					},
+					{
+						"name": "DBX_Banking_ETL",
+						"type": "DatabricksJob",
+						"dependsOn": [
+							{
+								"activity": "EXEC_Ingest_SQL",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							},
+							{
+								"activity": "EXEC_Ingest_FX",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 2,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"jobId": "450370406201373",
+							"jobParameters": {
+								"env": "dev",
+								"batch_id": "@formatDateTime(utcNow(), 'yyyy/MM/dd')",
+								"feeds": {
+									"value": "@activity('LKP_Feeds').output.value",
+									"type": "Expression"
+								},
+								"max_reject_pct": "60"
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "ls_azure_databricks",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "WEB_Alert",
+						"type": "WebActivity",
+						"dependsOn": [
+							{
+								"activity": "DBX_Banking_ETL",
+								"dependencyConditions": [
+									"Failed",
+									"Skipped"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"method": "POST",
+							"headers": {
+								"Content-Type": "application/json"
+							},
+							"url": "https://prod-16.centralindia.logic.azure.com:443/workflows/9ea275e3f6be4156a88dd04d7e9614c9/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=l6CoQCgYWvoV0DZVDDyKjCglnxFKYyDU14cma7SLe6o",
+							"body": {
+								"value": "{\n  \"dataFactoryName\": \"@{pipeline().DataFactory}\",\n  \"pipelineName\": \"@{pipeline().Pipeline}\",\n  \"runId\": \"@{pipeline().RunId}\",\n  \"errorMessage\": \"@{replace(replace(replace(string(coalesce(activity('DBX_Banking_ETL')?.error?.message, activity('EXEC_Ingest_SQL')?.error?.message, activity('EXEC_Ingest_FX')?.error?.message, activity('LKP_Feeds')?.error?.message, 'Pipeline failed - check ADF Monitor')), '\"', ''''), decodeUriComponent('%0D'), ' '), decodeUriComponent('%0A'), ' ')}\"\n}",
+								"type": "Expression"
+							}
+						}
+					},
+					{
+						"name": "FAIL_Master_Pipeline",
+						"type": "Fail",
+						"dependsOn": [
+							{
+								"activity": "WEB_Alert",
+								"dependencyConditions": [
+									"Completed"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"message": "Master pipeline failed. Alert sent via Logic App.",
+							"errorCode": "500"
+						}
+					}
+				],
+				"concurrency": 1,
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/ds_azuresql_generic')]",
+				"[concat(variables('factoryId'), '/pipelines/pl_ingest_sql')]",
+				"[concat(variables('factoryId'), '/pipelines/pl_ingest_fx_rates')]",
+				"[concat(variables('factoryId'), '/linkedServices/ls_azure_databricks')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/trg_daily_banking_e2e')]",
 			"type": "Microsoft.DataFactory/factories/triggers",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -985,12 +1204,10 @@
 				"pipelines": [
 					{
 						"pipelineReference": {
-							"referenceName": "pl_ingest_fx_rates",
+							"referenceName": "pl_master_banking_e2e",
 							"type": "PipelineReference"
 						},
-						"parameters": {
-							"p_base_currency": "[parameters('tr_fx_daily_properties_pl_ingest_fx_rates_parameters_p_base_currency')]"
-						}
+						"parameters": {}
 					}
 				],
 				"type": "ScheduleTrigger",
@@ -998,8 +1215,8 @@
 					"recurrence": {
 						"frequency": "Day",
 						"interval": 1,
-						"startTime": "2026-12-06T05:30:00",
-						"endTime": "2027-01-04T23:14:00",
+						"startTime": "2026-12-25T05:55:00",
+						"endTime": "2027-01-04T12:31:00",
 						"timeZone": "India Standard Time",
 						"schedule": {
 							"minutes": [
@@ -1013,7 +1230,7 @@
 				}
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/pipelines/pl_ingest_fx_rates')]"
+				"[concat(variables('factoryId'), '/pipelines/pl_master_banking_e2e')]"
 			]
 		}
 	]

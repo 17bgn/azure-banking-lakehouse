@@ -43,10 +43,6 @@
 			"type": "string",
 			"defaultValue": "/subscriptions/41ba3717-5155-49e2-bff7-9493c7ea47bd/resourceGroups/rg-banking-lakehouse-dev/providers/Microsoft.Storage/storageAccounts/stbankinglakehousedev01"
 		},
-		"tr_fx_daily_properties_pl_ingest_fx_rates_parameters_p_base_currency": {
-			"type": "string",
-			"defaultValue": "INR"
-		},
 		"containerUri": {
 			"type": "string",
 			"metadata": "URI to storage account containing linked ARM templates"
@@ -100,9 +96,6 @@
 					},
 					"tr_card_upi_created_properties_typeProperties_scope": {
 						"value": "[parameters('tr_card_upi_created_properties_typeProperties_scope')]"
-					},
-					"tr_fx_daily_properties_pl_ingest_fx_rates_parameters_p_base_currency": {
-						"value": "[parameters('tr_fx_daily_properties_pl_ingest_fx_rates_parameters_p_base_currency')]"
 					}
 				}
 			},
