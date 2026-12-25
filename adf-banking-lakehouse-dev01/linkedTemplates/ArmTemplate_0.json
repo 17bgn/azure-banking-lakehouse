@@ -814,7 +814,7 @@
 																					"value": "@activity('LKP_NewWM').output.firstRow.max_wm",
 																					"type": "Expression"
 																				},
-																				"type": "DateTime"
+																				"type": "String"
 																			},
 																			"schema_name": {
 																				"value": {
