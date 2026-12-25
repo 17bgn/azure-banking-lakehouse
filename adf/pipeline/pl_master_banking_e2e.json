@@ -84,10 +84,7 @@
 						"referenceName": "pl_ingest_fx_rates",
 						"type": "PipelineReference"
 					},
-					"waitOnCompletion": true,
-					"parameters": {
-						"p_base_currency": "INR"
-					}
+					"waitOnCompletion": true
 				}
 			},
 			{
