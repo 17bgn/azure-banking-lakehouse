@@ -746,9 +746,7 @@
 								"type": "PipelineReference"
 							},
 							"waitOnCompletion": true,
-							"parameters": {
-								"p_base_currency": "INR"
-							}
+							"parameters": {}
 						}
 					},
 					{
