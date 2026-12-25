@@ -119,9 +119,12 @@
 					"jobId": "450370406201373",
 					"jobParameters": {
 						"env": "dev",
-						"batch_id": "@formatDateTime(utcNow(), 'yyyy/MM/dd')",
+						"batch_id": {
+							"value": "@formatDateTime(utcNow(), 'yyyy/MM/dd')",
+							"type": "Expression"
+						},
 						"feeds": {
-							"value": "@activity('LKP_Feeds').output.value",
+							"value": "@string(activity('LKP_Feeds').output.value)",
 							"type": "Expression"
 						},
 						"max_reject_pct": "60"
