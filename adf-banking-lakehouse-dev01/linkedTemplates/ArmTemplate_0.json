@@ -320,110 +320,6 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/pl_ingest_files')]",
-			"type": "Microsoft.DataFactory/factories/pipelines",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"activities": [
-					{
-						"name": "CPY_CardUpi_File",
-						"type": "Copy",
-						"dependsOn": [],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"source": {
-								"type": "DelimitedTextSource",
-								"storeSettings": {
-									"type": "AzureBlobFSReadSettings",
-									"recursive": false,
-									"enablePartitionDiscovery": false
-								},
-								"formatSettings": {
-									"type": "DelimitedTextReadSettings"
-								}
-							},
-							"sink": {
-								"type": "DelimitedTextSink",
-								"storeSettings": {
-									"type": "AzureBlobFSWriteSettings"
-								},
-								"formatSettings": {
-									"type": "DelimitedTextWriteSettings",
-									"quoteAllText": true,
-									"fileExtension": ".txt"
-								}
-							},
-							"enableStaging": false,
-							"translator": {
-								"type": "TabularTranslator",
-								"typeConversion": true,
-								"typeConversionSettings": {
-									"allowDataTruncation": true,
-									"treatBooleanAsNumber": false
-								}
-							}
-						},
-						"inputs": [
-							{
-								"referenceName": "ds_adls_csv_generic",
-								"type": "DatasetReference",
-								"parameters": {
-									"containerName": "flat-files",
-									"folderName": {
-										"value": "@replace(pipeline().parameters.p_folder_name, 'flat-files/', '')",
-										"type": "Expression"
-									},
-									"fileName": {
-										"value": "@pipeline().parameters.p_file_name",
-										"type": "Expression"
-									}
-								}
-							}
-						],
-						"outputs": [
-							{
-								"referenceName": "ds_adls_csv_generic",
-								"type": "DatasetReference",
-								"parameters": {
-									"containerName": "landing",
-									"folderName": {
-										"value": "raw/@{split(pipeline().parameters.p_folder_name,'/')[1]}/@{split(pipeline().parameters.p_folder_name,'/')[2]}/@{formatDateTime(utcNow(),'yyyy/MM/dd')}",
-										"type": "Expression"
-									},
-									"fileName": {
-										"value": "@pipeline().parameters.p_file_name",
-										"type": "Expression"
-									}
-								}
-							}
-						]
-					}
-				],
-				"policy": {
-					"elapsedTimeMetric": {}
-				},
-				"parameters": {
-					"p_folder_name": {
-						"type": "string"
-					},
-					"p_file_name": {
-						"type": "string"
-					}
-				},
-				"annotations": []
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/ds_adls_csv_generic')]"
-			]
-		},
-		{
 			"name": "[concat(parameters('factoryName'), '/pl_ingest_fx_rates')]",
 			"type": "Microsoft.DataFactory/factories/pipelines",
 			"apiVersion": "2018-06-01",
@@ -577,6 +473,245 @@
 			},
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/linkedServices/ls_azuresql_core')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/pl_ingest_files')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "CPY_CardUpi_File",
+						"type": "Copy",
+						"dependsOn": [
+							{
+								"activity": "LKP_File_Feeds",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "DelimitedTextSource",
+								"storeSettings": {
+									"type": "AzureBlobFSReadSettings",
+									"recursive": false,
+									"enablePartitionDiscovery": false
+								},
+								"formatSettings": {
+									"type": "DelimitedTextReadSettings"
+								}
+							},
+							"sink": {
+								"type": "DelimitedTextSink",
+								"storeSettings": {
+									"type": "AzureBlobFSWriteSettings"
+								},
+								"formatSettings": {
+									"type": "DelimitedTextWriteSettings",
+									"quoteAllText": true,
+									"fileExtension": ".txt"
+								}
+							},
+							"enableStaging": false,
+							"translator": {
+								"type": "TabularTranslator",
+								"typeConversion": true,
+								"typeConversionSettings": {
+									"allowDataTruncation": true,
+									"treatBooleanAsNumber": false
+								}
+							}
+						},
+						"inputs": [
+							{
+								"referenceName": "ds_adls_csv_generic",
+								"type": "DatasetReference",
+								"parameters": {
+									"containerName": "flat-files",
+									"folderName": {
+										"value": "@replace(pipeline().parameters.p_folder_name, 'flat-files/', '')",
+										"type": "Expression"
+									},
+									"fileName": {
+										"value": "@pipeline().parameters.p_file_name",
+										"type": "Expression"
+									}
+								}
+							}
+						],
+						"outputs": [
+							{
+								"referenceName": "ds_adls_csv_generic",
+								"type": "DatasetReference",
+								"parameters": {
+									"containerName": "landing",
+									"folderName": {
+										"value": "raw/@{split(pipeline().parameters.p_folder_name,'/')[1]}/@{split(pipeline().parameters.p_folder_name,'/')[2]}/@{formatDateTime(utcNow(),'yyyy/MM/dd')}",
+										"type": "Expression"
+									},
+									"fileName": {
+										"value": "@pipeline().parameters.p_file_name",
+										"type": "Expression"
+									}
+								}
+							}
+						]
+					},
+					{
+						"name": "LKP_File_Feeds",
+						"type": "Lookup",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 2,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "SqlServerSource",
+								"sqlReaderQuery": {
+									"value": "SELECT * FROM dbo.feed_config WHERE is_active = 1 AND source_type='file' AND feed_name = '@{split(pipeline().parameters.p_folder_name,'/')[2]}' ORDER BY load_order",
+									"type": "Expression"
+								},
+								"queryTimeout": "02:00:00",
+								"isolationLevel": "ReadCommitted",
+								"partitionOption": "None"
+							},
+							"dataset": {
+								"referenceName": "ds_azuresql_generic",
+								"type": "DatasetReference",
+								"parameters": {
+									"schemaName": "dbo",
+									"tableName": "feed_config",
+									"serverName": {
+										"value": "@pipeline().globalParameters.gp_sql_server",
+										"type": "Expression"
+									},
+									"databaseName": {
+										"value": "@pipeline().globalParameters.gp_sql_database",
+										"type": "Expression"
+									}
+								}
+							}
+						}
+					},
+					{
+						"name": "DBX_Banking_Files_ETL",
+						"type": "DatabricksJob",
+						"dependsOn": [
+							{
+								"activity": "CPY_CardUpi_File",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 2,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"jobId": "450370406201373",
+							"jobParameters": {
+								"env": "dev",
+								"batch_id": "@formatDateTime(utcNow(), 'yyyy/MM/dd')",
+								"feeds": {
+									"value": "@string(activity('LKP_File_Feeds').output.value)",
+									"type": "Expression"
+								},
+								"max_reject_pct": "60"
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "ls_azure_databricks",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "WEB_Alert",
+						"type": "WebActivity",
+						"dependsOn": [
+							{
+								"activity": "DBX_Banking_Files_ETL",
+								"dependencyConditions": [
+									"Failed",
+									"Skipped"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 2,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"method": "POST",
+							"headers": {
+								"Content-Type": "application/json"
+							},
+							"url": "https://prod-16.centralindia.logic.azure.com:443/workflows/9ea275e3f6be4156a88dd04d7e9614c9/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=l6CoQCgYWvoV0DZVDDyKjCglnxFKYyDU14cma7SLe6o",
+							"body": "{\n  \"dataFactoryName\": \"@{pipeline().DataFactory}\",\n  \"pipelineName\": \"@{pipeline().Pipeline}\",\n  \"runId\": \"@{pipeline().RunId}\",\n  \"errorMessage\": \"@{replace(replace(replace(string(coalesce(activity('DBX_Banking_Files_ETL')?.error?.message, activity('LKP_File_Feeds')?.error?.message, activity('CPY_CardUpi_File')?.error?.message, 'Pipeline failed - check ADF Monitor')), '\"', ''''), decodeUriComponent('%0D'), ' '), decodeUriComponent('%0A'), ' ')}\"\n}\n"
+						}
+					},
+					{
+						"name": "FAIL_Master_Files_Pipeline",
+						"type": "Fail",
+						"dependsOn": [
+							{
+								"activity": "WEB_Alert",
+								"dependencyConditions": [
+									"Completed"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"message": {
+								"value": "Files Master pipeline failed. Alert sent via Logic App.",
+								"type": "Expression"
+							},
+							"errorCode": "500"
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"p_folder_name": {
+						"type": "string"
+					},
+					"p_file_name": {
+						"type": "string"
+					}
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/ds_adls_csv_generic')]",
+				"[concat(variables('factoryId'), '/datasets/ds_azuresql_generic')]",
+				"[concat(variables('factoryId'), '/linkedServices/ls_azure_databricks')]"
 			]
 		},
 		{
@@ -979,40 +1114,6 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/tr_card_upi_created')]",
-			"type": "Microsoft.DataFactory/factories/triggers",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"annotations": [],
-				"runtimeState": "Started",
-				"pipelines": [
-					{
-						"pipelineReference": {
-							"referenceName": "pl_ingest_files",
-							"type": "PipelineReference"
-						},
-						"parameters": {
-							"p_folder_name": "[parameters('tr_card_upi_created_properties_pl_ingest_files_parameters_p_folder_name')]",
-							"p_file_name": "[parameters('tr_card_upi_created_properties_pl_ingest_files_parameters_p_file_name')]"
-						}
-					}
-				],
-				"type": "BlobEventsTrigger",
-				"typeProperties": {
-					"blobPathBeginsWith": "/flat-files/blobs/",
-					"blobPathEndsWith": ".csv",
-					"ignoreEmptyBlobs": true,
-					"scope": "[parameters('tr_card_upi_created_properties_typeProperties_scope')]",
-					"events": [
-						"Microsoft.Storage.BlobCreated"
-					]
-				}
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/pipelines/pl_ingest_files')]"
-			]
-		},
-		{
 			"name": "[concat(parameters('factoryName'), '/pl_master_banking_e2e')]",
 			"type": "Microsoft.DataFactory/factories/pipelines",
 			"apiVersion": "2018-06-01",
@@ -1164,7 +1265,7 @@
 						],
 						"policy": {
 							"timeout": "0.12:00:00",
-							"retry": 0,
+							"retry": 2,
 							"retryIntervalInSeconds": 30,
 							"secureOutput": false,
 							"secureInput": false
@@ -1211,6 +1312,40 @@
 				"[concat(variables('factoryId'), '/pipelines/pl_ingest_sql')]",
 				"[concat(variables('factoryId'), '/pipelines/pl_ingest_fx_rates')]",
 				"[concat(variables('factoryId'), '/linkedServices/ls_azure_databricks')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/tr_card_upi_created')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"runtimeState": "Started",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "pl_ingest_files",
+							"type": "PipelineReference"
+						},
+						"parameters": {
+							"p_folder_name": "[parameters('tr_card_upi_created_properties_pl_ingest_files_parameters_p_folder_name')]",
+							"p_file_name": "[parameters('tr_card_upi_created_properties_pl_ingest_files_parameters_p_file_name')]"
+						}
+					}
+				],
+				"type": "BlobEventsTrigger",
+				"typeProperties": {
+					"blobPathBeginsWith": "/flat-files/blobs/",
+					"blobPathEndsWith": ".csv",
+					"ignoreEmptyBlobs": true,
+					"scope": "[parameters('tr_card_upi_created_properties_typeProperties_scope')]",
+					"events": [
+						"Microsoft.Storage.BlobCreated"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/pl_ingest_files')]"
 			]
 		},
 		{
