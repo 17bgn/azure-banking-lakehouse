@@ -71,7 +71,7 @@
 								"type": "DelimitedTextSource",
 								"storeSettings": {
 									"type": "AzureBlobFSReadSettings",
-									"recursive": true,
+									"recursive": false,
 									"enablePartitionDiscovery": false
 								},
 								"formatSettings": {
@@ -123,7 +123,7 @@
 								"parameters": {
 									"containerName": "landing",
 									"folderName": {
-										"value": "raw/@{split(pipeline().parameters.p_folder_name,'/')[1]}/@{last(split(pipeline().parameters.p_folder_name,'/'))}/@{formatDateTime(utcNow(),'yyyy/MM/dd')}",
+										"value": "raw/@{split(pipeline().parameters.p_folder_name,'/')[1]}/@{split(pipeline().parameters.p_folder_name,'/')[2]}/@{formatDateTime(utcNow(),'yyyy/MM/dd')}",
 										"type": "Expression"
 									},
 									"fileName": {
