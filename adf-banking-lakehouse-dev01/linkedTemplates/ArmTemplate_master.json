@@ -43,6 +43,14 @@
 			"type": "string",
 			"defaultValue": "/subscriptions/41ba3717-5155-49e2-bff7-9493c7ea47bd/resourceGroups/rg-banking-lakehouse-dev/providers/Microsoft.Storage/storageAccounts/stbankinglakehousedev01"
 		},
+		"default_properties_gp_sql_server_value": {
+			"type": "string",
+			"defaultValue": "sql-core-banking-server-dev01.database.windows.net"
+		},
+		"default_properties_gp_sql_database_value": {
+			"type": "string",
+			"defaultValue": "sqldb_core_banking"
+		},
 		"containerUri": {
 			"type": "string",
 			"metadata": "URI to storage account containing linked ARM templates"
@@ -69,6 +77,12 @@
 				"parameters": {
 					"factoryName": {
 						"value": "[parameters('factoryName')]"
+					},
+					"default_properties_gp_sql_server_value": {
+						"value": "[parameters('default_properties_gp_sql_server_value')]"
+					},
+					"default_properties_gp_sql_database_value": {
+						"value": "[parameters('default_properties_gp_sql_database_value')]"
 					},
 					"ls_adls_banking_properties_typeProperties_url": {
 						"value": "[parameters('ls_adls_banking_properties_typeProperties_url')]"

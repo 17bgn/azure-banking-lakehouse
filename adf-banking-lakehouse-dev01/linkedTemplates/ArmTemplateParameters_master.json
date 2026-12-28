@@ -32,6 +32,12 @@
 		"tr_card_upi_created_properties_typeProperties_scope": {
 			"value": "/subscriptions/41ba3717-5155-49e2-bff7-9493c7ea47bd/resourceGroups/rg-banking-lakehouse-dev/providers/Microsoft.Storage/storageAccounts/stbankinglakehousedev01"
 		},
+		"default_properties_gp_sql_server_value": {
+			"value": "sql-core-banking-server-dev01.database.windows.net"
+		},
+		"default_properties_gp_sql_database_value": {
+			"value": "sqldb_core_banking"
+		},
 		"containerUri": {
 			"value": ""
 		},

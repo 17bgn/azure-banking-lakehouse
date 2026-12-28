@@ -7,6 +7,14 @@
 			"metadata": "Data Factory name",
 			"defaultValue": "adf-banking-lakehouse-dev01"
 		},
+		"default_properties_gp_sql_server_value": {
+			"type": "string",
+			"defaultValue": "sql-core-banking-server-dev01.database.windows.net"
+		},
+		"default_properties_gp_sql_database_value": {
+			"type": "string",
+			"defaultValue": "sqldb_core_banking"
+		},
 		"ls_adls_banking_properties_typeProperties_url": {
 			"type": "string",
 			"defaultValue": "https://stbankinglakehousedev01.dfs.core.windows.net/"
@@ -48,6 +56,22 @@
 		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
 	},
 	"resources": [
+		{
+			"name": "[concat(parameters('factoryName'), '/default')]",
+			"type": "Microsoft.DataFactory/factories/globalparameters",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"gp_sql_server": {
+					"type": "string",
+					"value": "[parameters('default_properties_gp_sql_server_value')]"
+				},
+				"gp_sql_database": {
+					"type": "string",
+					"value": "[parameters('default_properties_gp_sql_database_value')]"
+				}
+			},
+			"dependsOn": []
+		},
 		{
 			"name": "[concat(parameters('factoryName'), '/ls_adls_banking')]",
 			"type": "Microsoft.DataFactory/factories/linkedServices",
@@ -633,7 +657,10 @@
 							"jobId": "450370406201373",
 							"jobParameters": {
 								"env": "dev",
-								"batch_id": "@formatDateTime(utcNow(), 'yyyy/MM/dd')",
+								"batch_id": {
+									"value": "@formatDateTime(utcNow(), 'yyyy/MM/dd')",
+									"type": "Expression"
+								},
 								"feeds": {
 									"value": "@string(activity('LKP_File_Feeds').output.value)",
 									"type": "Expression"
@@ -672,7 +699,10 @@
 								"Content-Type": "application/json"
 							},
 							"url": "https://prod-16.centralindia.logic.azure.com:443/workflows/9ea275e3f6be4156a88dd04d7e9614c9/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=l6CoQCgYWvoV0DZVDDyKjCglnxFKYyDU14cma7SLe6o",
-							"body": "{\n  \"dataFactoryName\": \"@{pipeline().DataFactory}\",\n  \"pipelineName\": \"@{pipeline().Pipeline}\",\n  \"runId\": \"@{pipeline().RunId}\",\n  \"errorMessage\": \"@{replace(replace(replace(string(coalesce(activity('DBX_Banking_Files_ETL')?.error?.message, activity('LKP_File_Feeds')?.error?.message, activity('CPY_CardUpi_File')?.error?.message, 'Pipeline failed - check ADF Monitor')), '\"', ''''), decodeUriComponent('%0D'), ' '), decodeUriComponent('%0A'), ' ')}\"\n}\n"
+							"body": {
+								"value": "{\n  \"dataFactoryName\": \"@{pipeline().DataFactory}\",\n  \"pipelineName\": \"@{pipeline().Pipeline}\",\n  \"runId\": \"@{pipeline().RunId}\",\n  \"errorMessage\": \"@{replace(replace(replace(string(coalesce(activity('DBX_Banking_Files_ETL')?.error?.message, activity('LKP_File_Feeds')?.error?.message, activity('CPY_CardUpi_File')?.error?.message, 'Pipeline failed - check ADF Monitor')), '\"', ''''), decodeUriComponent('%0D'), ' '), decodeUriComponent('%0A'), ' ')}\"\n}\n",
+								"type": "Expression"
+							}
 						}
 					},
 					{
@@ -1355,7 +1385,7 @@
 			"apiVersion": "2018-06-01",
 			"properties": {
 				"annotations": [],
-				"runtimeState": "Started",
+				"runtimeState": "Stopped",
 				"pipelines": [
 					{
 						"pipelineReference": {
