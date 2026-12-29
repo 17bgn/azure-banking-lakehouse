@@ -84,7 +84,13 @@
 						"referenceName": "pl_ingest_fx_rates",
 						"type": "PipelineReference"
 					},
-					"waitOnCompletion": true
+					"waitOnCompletion": true,
+					"parameters": {
+						"p_base_currency": {
+							"value": "@pipeline().parameters.p_base_currency",
+							"type": "Expression"
+						}
+					}
 				}
 			},
 			{
@@ -183,6 +189,15 @@
 			}
 		],
 		"concurrency": 1,
+		"parameters": {
+			"p_base_currency": {
+				"type": "array",
+				"defaultValue": [
+					"INR",
+					"USD"
+				]
+			}
+		},
 		"annotations": []
 	}
 }
