@@ -57,4 +57,5 @@ azure-banking-lakehouse/
         ├── 02_nb_silver_transform.ipynb
         ├── 03_nb_gold_star.ipynb
         ├── 04_nb_gold_marts.ipynb
+        ├── 05_nb_uc_governance.ipynb
         └── 06_nb_reconciliation.ipynb
