@@ -896,7 +896,12 @@
 								"type": "PipelineReference"
 							},
 							"waitOnCompletion": true,
-							"parameters": {}
+							"parameters": {
+								"p_base_currency": {
+									"value": "@pipeline().parameters.p_base_currency",
+									"type": "Expression"
+								}
+							}
 						}
 					},
 					{
@@ -997,6 +1002,15 @@
 				"concurrency": 1,
 				"policy": {
 					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"p_base_currency": {
+						"type": "array",
+						"defaultValue": [
+							"INR",
+							"USD"
+						]
+					}
 				},
 				"annotations": []
 			},
