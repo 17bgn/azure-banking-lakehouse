@@ -40,7 +40,7 @@ jobs:
       - name: Validate ADF resources & export ARM template
         working-directory: ${{ github.workspace }}/build
         env:
-          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_ADF_SUBSCRIPTION_ID }}
           AZURE_RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
           FACTORY_NAME: adf-banking-lakehouse-dev01
         run: |
