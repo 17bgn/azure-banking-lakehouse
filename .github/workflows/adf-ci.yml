@@ -1,0 +1,66 @@
+name: ADF CI - Validate & Export ARM Template
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "adf/**"
+      - "build/**"
+      - ".github/workflows/adf-ci.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "adf/**"
+      - "build/**"
+      - ".github/workflows/adf-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-export-adf:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install ADF utilities
+        working-directory: ${{ github.workspace }}/build
+        run: npm install
+
+      - name: Validate ADF resources & export ARM template
+        working-directory: ${{ github.workspace }}/build
+        env:
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
+          FACTORY_NAME: adf-banking-lakehouse-dev01
+        run: |
+          SUB_ID=$(printf '%s' "$AZURE_SUBSCRIPTION_ID" | tr -d '[:space:]')
+          RG_NAME=$(printf '%s' "$AZURE_RESOURCE_GROUP" | tr -d '[:space:]')
+          if [ -z "$SUB_ID" ] || [ -z "$RG_NAME" ]; then
+            echo "ERROR: AZURE_SUBSCRIPTION_ID or AZURE_RESOURCE_GROUP secret is empty."
+            exit 1
+          fi
+          ADF_ID="/subscriptions/${SUB_ID}/resourceGroups/${RG_NAME}/providers/Microsoft.DataFactory/factories/${FACTORY_NAME}"
+          npm run build export "${{ github.workspace }}/adf" "$ADF_ID" "ArmTemplate"
+
+      - name: Verify exported ARM files
+        working-directory: ${{ github.workspace }}/build
+        run: ls -la ArmTemplate
+
+      - name: Upload ARM template artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: adf-arm-template
+          path: ${{ github.workspace }}/build/ArmTemplate
+          if-no-files-found: error
+          retention-days: 7
